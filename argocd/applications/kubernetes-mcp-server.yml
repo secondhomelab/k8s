@@ -11,7 +11,7 @@ spec:
   sources:
     - repoURL: ghcr.io/containers/charts
       chart: kubernetes-mcp-server
-      targetRevision: 0.1.0
+      targetRevision: 0.1.3
       helm:
         valueFiles:
           - $values/kubernetes-mcp-server/values.yml
