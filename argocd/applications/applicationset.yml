@@ -28,6 +28,7 @@ spec:
           - name: nextcloud
           - name: postgresql
           - name: vault-snapshot
+          - name: vault-unsealer
           - name: apcupsd-exporter
             path: monitoring/apcupsd-exporter
             namespace: monitoring
