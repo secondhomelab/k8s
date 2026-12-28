@@ -1,0 +1,63 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "timezone": "Asia/Tokyo",
+  "schedule": ["* * * * 1"],
+  "automerge": false,
+  "prConcurrentLimit": 5,
+  "minimumReleaseAge": "7 days",
+  "minimumReleaseAgeBehaviour": "timestamp-optional",
+  "ignorePaths": ["test/**"],
+  "kubernetes": {
+    "managerFilePatterns": ["/\\.ya?ml$/"]
+  },
+  "argocd": {
+    "managerFilePatterns": ["/^argocd/applications/.+\\.ya?ml$/"]
+  },
+  "customManagers": [
+    {
+      "description": "CloudNativePG sets its image through imageName, which the kubernetes manager does not read",
+      "customType": "regex",
+      "managerFilePatterns": ["/^postgresql/.+\\.ya?ml$/"],
+      "matchStrings": ["imageName:\\s*(?<depName>[^\\s:]+):(?<currentValue>[^\\s@]+)"],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "description": "Immich's Helm values only set the image tag, without the repository",
+      "customType": "regex",
+      "managerFilePatterns": ["/^immich/values\\.yml$/"],
+      "matchStrings": ["image:\\s*\\n\\s*tag:\\s*(?<currentValue>v[^\\s]+)"],
+      "depNameTemplate": "ghcr.io/immich-app/immich-server",
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "One PR for minor and patch updates of the monitoring apps",
+      "matchFileNames": ["monitoring/**", "grafana/**", "argocd/applications/alloy.yml"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "monitoring"
+    },
+    {
+      "description": "PostgreSQL major upgrades are planned by hand",
+      "matchPackageNames": ["ghcr.io/cloudnative-pg/postgresql"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Nextcloud cannot skip major versions: offer each major separately, merge the lowest first",
+      "matchPackageNames": ["nextcloud"],
+      "separateMultipleMajor": true
+    },
+    {
+      "description": "Own images have sha tags and are bumped by hand",
+      "matchPackageNames": ["moreillon/**"],
+      "enabled": false
+    },
+    {
+      "description": "n8n publishes betas as regular versions (only the stable tag tells them apart)",
+      "matchPackageNames": ["n8nio/n8n"],
+      "prBodyNotes": ["Check that this version is n8n's current `stable` release, not a beta, before merging."]
+    }
+  ]
+}
